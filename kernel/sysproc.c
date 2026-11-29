@@ -110,3 +110,11 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// prints out current running and sleeping processes 
+uint64 
+sys_crsp(void)
+{
+  crsp();
+  return 0;
+}

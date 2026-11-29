@@ -450,6 +450,9 @@ scheduler(void)
         // before jumping back to us.
         p->state = RUNNING;
         c->proc = p;
+  
+        printk("\nprocess [%s:%d] is running\n", p->name, p->pid);
+
         swtch(&c->context, &p->context);
 
         // Don't re-enable interrupts on release.
@@ -699,5 +702,27 @@ procdump(void)
       state = "???";
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
+  }
+}
+
+
+// Print out current running and sleeping processes
+void
+crsp(void)
+{
+  struct proc *p;
+
+  // Iterate through all processes
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+
+    if (p->state == RUNNING || p->state == SLEEPING) {
+      
+      printk("\nprocess [%s:%d:%s] is running\n",
+        p->name, p->pid,
+        p->state == RUNNING ? "RUNNING" : "SLEEPING");
+    }
+
+    release(&p->lock);
   }
 }
